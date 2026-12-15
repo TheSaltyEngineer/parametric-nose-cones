@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Parametric Nose Cones — SolidCraft 3D Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "fflate": "https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #0b0e14;
+      --bg-panel: #111622;
+      --bg-card: #171d2c;
+      --bg-card-hover: #1e2638;
+      --border: #252f45;
+      --border-strong: #344260;
+      --text-primary: #eef2ff;
+      --text-secondary: #9aa7c2;
+      --text-muted: #697796;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-hover: #fbbf24;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --scrollbar-thumb: #334155;
+      --scrollbar-track: #111622;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .scroller {
+        scrollbar-width: auto;
+      }
+      .scroller::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .scroller::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 4px;
+      }
+      .scroller::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    @supports not (accent-color: #f59e0b) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient(to right, var(--accent) var(--progress, 0%), var(--border-strong) var(--progress, 0%));
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 14px;
+        width: 14px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-top: -4px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      grid-template-rows: 54px 1fr;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top bar */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #0b0e14;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #0b0e14;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Sidebar */
+    aside {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-section {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .model-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scrollbar-width: thin;
+    }
+
+    .model-card {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .model-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border);
+    }
+
+    .model-card.active {
+      background: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .model-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      background: #0d121d;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      display: block;
+    }
+
+    .model-meta {
+      min-width: 0;
+    }
+
+    .model-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .model-file {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .model-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bodies / Part Tree */
+    .bodies-panel {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+
+    .body-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .body-item:hover {
+      color: var(--text-primary);
+    }
+
+    .body-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .body-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    /* SolidCraft Promo Footer */
+    .sc-promo {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.05);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .sc-promo strong {
+      color: var(--text-primary);
+    }
+
+    .sc-promo a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .sc-promo a:hover {
+      text-decoration: underline;
+    }
+
+    /* Viewport */
+    main {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #151c2c 0%, #0b0e14 75%);
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Toolbar */
+    .viewport-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .tool-group {
+      display: flex;
+      background: rgba(17, 22, 34, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+    }
+
+    .tool-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Explode slider */
+    .explode-control {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .explode-control.visible {
+      display: flex;
+    }
+
+    .explode-control input[type="range"] {
+      width: 96px;
+      cursor: pointer;
+    }
+
+    /* HUD */
+    .hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 12px;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      background: rgba(17, 22, 34, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 13px;
+      display: flex;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-stat-label {
+      color: var(--text-muted);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-stat-value {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .hud-hint {
+      background: rgba(17, 22, 34, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Loading & Drop Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 14, 20, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .overlay.visible {
+      display: flex;
+    }
+
+    .drop-overlay {
+      border: 2px dashed var(--accent);
+      margin: 16px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 54px 1fr 220px;
+      }
+      aside {
+        grid-row: 3;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      main {
+        grid-row: 2;
+      }
+      .hud-hint {
+        display: none;
+      }
+      .bodies-panel, .sc-promo {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">NC</div>
+        <span class="brand-title">Parametric Nose Cones</span>
+        <span class="brand-badge">.sc Native 3D</span>
+      </div>
+      <div class="header-actions">
+        <label class="btn" for="file-input" title="Open any local SolidCraft .sc file">
+          Open .sc
+          <input type="file" id="file-input" accept=".sc" hidden>
+        </label>
+        <a id="download-btn" class="btn btn-accent" href="models/10_haack_series.sc" download>
+          Download .sc
+        </a>
+        <a class="btn" href="https://github.com/TheSaltyEngineer/parametric-nose-cones" target="_blank" rel="noopener">
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <aside>
+      <div class="sidebar-section">
+        <div class="section-label">
+          <span>SolidCraft Parts</span>
+          <span id="part-count">11 files</span>
+        </div>
+      </div>
+
+      <div id="model-list" class="model-list scroller" role="listbox" aria-label="Rocket CAD parts"></div>
+
+      <div id="bodies-panel" class="bodies-panel scroller" hidden>
+        <div class="section-label">
+          <span>Bodies</span>
+          <span id="body-count-badge">0</span>
+        </div>
+        <div id="body-list"></div>
+      </div>
+
+      <div class="sc-promo">
+        <strong>100% Native SolidCraft (.sc)</strong><br>
+        Edit parametrically in <a href="https://solidcraft.io" target="_blank" rel="noopener">SolidCraft</a> (free &amp; open-source Rust CAD) — or drop any <code>.sc</code> file here to inspect it in 3D.
+      </div>
+    </aside>
+
+    <main id="viewport">
+      <div id="canvas-container"></div>
+
+      <div class="viewport-toolbar">
+        <div class="tool-group" role="group" aria-label="Camera views">
+          <button class="tool-btn" data-view="iso">Iso</button>
+          <button class="tool-btn" data-view="front">Front</button>
+          <button class="tool-btn" data-view="side">Side</button>
+          <button class="tool-btn" data-view="top">Top</button>
+          <button class="tool-btn" data-view="reset">Fit</button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="Display options">
+          <button class="tool-btn" id="btn-wireframe">Wireframe</button>
+          <button class="tool-btn" id="btn-xray">X-Ray</button>
+          <button class="tool-btn" id="btn-autorotate">Spin</button>
+        </div>
+
+        <div class="tool-group explode-control" id="explode-group">
+          <label for="explode-slider">Explode</label>
+          <input type="range" id="explode-slider" min="0" max="100" value="0">
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="hud-card" id="hud-stats">
+          <div class="hud-stat">
+            <span class="hud-stat-label">Dimensions (mm)</span>
+            <span class="hud-stat-value" id="stat-dims">—</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">Triangles</span>
+            <span class="hud-stat-value" id="stat-tris">—</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">Bodies</span>
+            <span class="hud-stat-value" id="stat-bodies">—</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">Format</span>
+            <span class="hud-stat-value" id="stat-format">—</span>
+          </div>
+        </div>
+
+        <div class="hud-hint">
+          Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Drop any .sc file
+        </div>
+      </div>
+
+      <div id="loading-overlay" class="overlay visible">
+        <div class="spinner"></div>
+        <div id="loading-text">Loading SolidCraft .sc…</div>
+      </div>
+
+      <div id="drop-overlay" class="overlay drop-overlay">
+        <strong>Drop a SolidCraft (.sc) file to inspect in 3D</strong>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { unzipSync, strFromU8 } from 'fflate';
+
+    // Catalog of the 11 strictly-.sc parametric nose cones
+    const MODELS = [
+      {
+        id: '01_conic',
+        name: 'Conic Nose Cone',
+        file: '01_conic.sc',
+        desc: 'Sharp cone · L/D = 3.0'
+      },
+      {
+        id: '02_blunted_conic',
+        name: 'Spherically Blunted Conic',
+        file: '02_blunted_conic.sc',
+        desc: 'Blunt tip r_n = 5 mm'
+      },
+      {
+        id: '03_bi_conic',
+        name: 'Bi-Conic Nose Cone',
+        file: '03_bi_conic.sc',
+        desc: 'Two-stage cone · L1/L = 0.5'
+      },
+      {
+        id: '04_tangent_ogive',
+        name: 'Tangent Ogive',
+        file: '04_tangent_ogive.sc',
+        desc: 'Tangent circular arc profile'
+      },
+      {
+        id: '05_blunted_tangent_ogive',
+        name: 'Blunted Tangent Ogive',
+        file: '05_blunted_tangent_ogive.sc',
+        desc: 'Tangent ogive · r_n = 5 mm'
+      },
+      {
+        id: '06_secant_ogive',
+        name: 'Secant Ogive',
+        file: '06_secant_ogive.sc',
+        desc: 'Secant arc · k = 1.5'
+      },
+      {
+        id: '07_elliptical',
+        name: 'Elliptical Nose Cone',
+        file: '07_elliptical.sc',
+        desc: 'Semi-ellipse · L/D = 3.0'
+      },
+      {
+        id: '08_parabolic',
+        name: 'Parabolic Series',
+        file: '08_parabolic.sc',
+        desc: "3/4 Parabola · K' = 0.75"
+      },
+      {
+        id: '09_power_series',
+        name: 'Power Series',
+        file: '09_power_series.sc',
+        desc: '3/4 Power · n = 0.75'
+      },
+      {
+        id: '10_haack_series',
+        name: 'Haack / Von Kármán',
+        file: '10_haack_series.sc',
+        desc: 'LD-Haack min-drag · C = 0'
+      },
+      {
+        id: '11_aerospike',
+        name: 'Aerospike-Tipped',
+        file: '11_aerospike.sc',
+        desc: 'Von Kármán + forward aerodisk'
+      }
+    ];
+
+    // --- Three.js Scene Setup ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.5, 5000);
+    camera.position.set(180, 140, 220);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxDistance = 3000;
+    controls.minDistance = 5;
+
+    // Studio CAD Lighting
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(220, 320, 240);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    fillLight.position.set(-240, 140, -180);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfde68a, 0.45);
+    rimLight.position.set(0, -180, -240);
+    scene.add(rimLight);
+
+    // Subtle CAD grid
+    const grid = new THREE.GridHelper(600, 30, 0x334155, 0x1e293b);
+    grid.material.opacity = 0.45;
+    grid.material.transparent = true;
+    scene.add(grid);
+
+    // State
+    let currentGroup = null;
+    let bodyEntries = [];
+    let isWireframe = false;
+    let isXray = false;
+    let modelCenter = new THREE.Vector3();
+    let modelRadius = 100;
+    const scCache = new Map();
+
+    // --- Direct SolidCraft (.sc) Parser ---
+    function parseSCMESH02(buffer, byteOffset, byteLength) {
+      const view = new DataView(buffer, byteOffset, byteLength);
+      const magic = String.fromCharCode(...new Uint8Array(buffer, byteOffset, 8));
+      if (magic !== 'SCMESH02') {
+        throw new Error(`Unsupported mesh magic: ${magic}`);
+      }
+      const posCount = Number(view.getBigUint64(8, true));
+      const idxCount = Number(view.getBigUint64(16, true));
+      const normCount = Number(view.getBigUint64(24, true));
+
+      const posStart = byteOffset + 32;
+      const idxStart = posStart + posCount * 8;
+      const normStart = idxStart + idxCount * 4;
+
+      // Copy into aligned typed arrays
+      const posF64 = new Float64Array(buffer.slice(posStart, posStart + posCount * 8));
+      const indices = new Uint32Array(buffer.slice(idxStart, idxStart + idxCount * 4));
+      const normF64 = new Float64Array(buffer.slice(normStart, normStart + normCount * 8));
+
+      // Expand per-corner positions so SolidCraft's crisp per-corner CAD normals stay razor sharp
+      const positions = new Float32Array(idxCount * 3);
+      for (let i = 0; i < idxCount; i++) {
+        const vi = indices[i] * 3;
+        positions[i * 3] = posF64[vi];
+        positions[i * 3 + 1] = posF64[vi + 1];
+        positions[i * 3 + 2] = posF64[vi + 2];
+      }
+
+      const normals = new Float32Array(normCount);
+      for (let i = 0; i < normCount; i++) {
+        normals[i] = normF64[i];
+      }
+
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      if (normCount === idxCount * 3) {
+        geom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+      } else {
+        geom.computeVertexNormals();
+      }
+      return { geometry: geom, triangles: idxCount / 3 };
+    }
+
+    // Reconstruct geometry from SolidCraft 0.64.0 revolved sketches or legacy 0.41 extrudes
+    function buildParametricFromDocument(doc, modelMeta) {
+      const cachedSketches = modelMeta?.model?.sketches;
+      if (cachedSketches && cachedSketches.length > 0 && cachedSketches[0]?.sketch) {
+        const sk = cachedSketches[0].sketch;
+        const pts = sk.points || [];
+        const curves = sk.curves || [];
+        const rawLoop = [];
+
+        const pushUnique = (r, z) => {
+          const x = Math.max(0, Number(r));
+          const y = Number(z);
+          if (rawLoop.length === 0) {
+            rawLoop.push(new THREE.Vector2(x, y));
+            return;
+          }
+          const prev = rawLoop[rawLoop.length - 1];
+          if (Math.hypot(x - prev.x, y - prev.y) > 1e-5) {
+            rawLoop.push(new THREE.Vector2(x, y));
+          }
+        };
+
+        for (const c of curves) {
+          if (c.construction) continue;
+          if (c.type === 'line' && pts[c.a] && pts[c.b]) {
+            const pA = pts[c.a].pos;
+            const pB = pts[c.b].pos;
+            pushUnique(pA[0], pA[1]);
+            pushUnique(pB[0], pB[1]);
+          } else if (c.type === 'spline' && Array.isArray(c.pts) && c.pts.length >= 2) {
+            const ctrl = c.pts
+              .map(idx => pts[idx]?.pos)
+              .filter(Boolean)
+              .map(pos => new THREE.Vector2(Math.max(0, Number(pos[0])), Number(pos[1])));
+            if (ctrl.length >= 2) {
+              const sampled = new THREE.SplineCurve(ctrl).getPoints(Math.max(16, ctrl.length * 4));
+              for (const sp of sampled) {
+                pushUnique(sp.x, sp.y);
+              }
+            }
+          }
+        }
+
+        if (rawLoop.length >= 3) {
+          const first = rawLoop[0];
+          const last = rawLoop[rawLoop.length - 1];
+          if (Math.hypot(first.x - last.x, first.y - last.y) > 1e-5) {
+            rawLoop.push(first.clone());
+          }
+
+          let signedArea = 0;
+          for (let i = 0; i < rawLoop.length - 1; i++) {
+            signedArea += rawLoop[i].x * rawLoop[i + 1].y - rawLoop[i + 1].x * rawLoop[i].y;
+          }
+          const lathePts = signedArea < 0 ? rawLoop.slice().reverse() : rawLoop;
+
+          const geom = new THREE.LatheGeometry(lathePts, 96);
+          geom.rotateX(Math.PI / 2);
+          geom.computeVertexNormals();
+          const triCount = geom.index ? geom.index.count / 3 : geom.attributes.position.count / 3;
+          const bodyName = modelMeta?.model?.model_bodies?.[0]?.name || 'NoseCone';
+
+          return [{
+            name: formatBodyName(bodyName),
+            geometry: geom,
+            color: [0.76, 0.82, 0.90],
+            triangles: triCount
+          }];
+        }
+      }
+
+      const features = doc.features || [];
+      const sketchMap = new Map();
+      for (const f of features) {
+        if (f.type === 'sketch' && f.sketch) sketchMap.set(f.id, f);
+      }
+
+      const primaryExtrude = features.find(f => f.type === 'extrude' && f.operation === 'new_body');
+      if (!primaryExtrude) return [];
+
+      const sketch = sketchMap.get(primaryExtrude.sketch);
+      const circles = (sketch?.sketch?.curves || [])
+        .filter(c => c.type === 'circle' && !c.construction)
+        .map(c => Number(c.r))
+        .sort((a, b) => a - b);
+
+      const dist = Math.abs(parseFloat(primaryExtrude.extent?.distance || '100'));
+      if (circles.length < 1) return [];
+
+      const outerR = circles[circles.length - 1];
+      const innerR = circles.length >= 2 ? circles[0] : 0;
+
+      // Check for circular-patterned outer radial relief cuts (e.g. motor_case.sc)
+      const cutExtrude = features.find(f => f.type === 'extrude' && f.operation === 'cut');
+      const circPattern = features.find(f => f.type === 'pattern' && f.pattern?.type === 'circular');
+
+      const shape = new THREE.Shape();
+      if (cutExtrude && circPattern) {
+        const cutSketch = sketchMap.get(cutExtrude.sketch);
+        const reliefCircle = (cutSketch?.sketch?.curves || []).find(c => c.type === 'circle' && !c.construction);
+        const reliefR = reliefCircle ? Number(reliefCircle.r) : outerR * 0.88;
+        const count = Math.max(1, parseInt(circPattern.pattern?.count || '4', 10));
+
+        // Measure angular span from sketch lines if present
+        const pts = cutSketch?.sketch?.points || [];
+        const linePts = pts.filter(p => !p.fixed && p.id && p.id.startsWith('p'));
+        let aStart = (10 * Math.PI) / 180;
+        let aEnd = (80 * Math.PI) / 180;
+        if (linePts.length >= 2) {
+          const angles = linePts.map(p => Math.atan2(p.pos[1], p.pos[0])).sort((a, b) => a - b);
+          aStart = angles[0];
+          aEnd = angles[angles.length - 1];
+        }
+
+        const step = (Math.PI * 2) / count;
+        for (let i = 0; i < count; i++) {
+          const base = i * step;
+          const ribEnd = base + aStart;
+          const cutEnd = base + aEnd;
+          const nextBase = (i + 1) * step;
+          if (i === 0) shape.absarc(0, 0, outerR, base, ribEnd, false);
+          else shape.absarc(0, 0, outerR, base, ribEnd, false);
+          shape.lineTo(Math.cos(ribEnd) * reliefR, Math.sin(ribEnd) * reliefR);
+          shape.absarc(0, 0, reliefR, ribEnd, cutEnd, false);
+          shape.lineTo(Math.cos(cutEnd) * outerR, Math.sin(cutEnd) * outerR);
+          shape.absarc(0, 0, outerR, cutEnd, nextBase, false);
+        }
+      } else {
+        shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+      }
+
+      if (innerR > 0) {
+        const hole = new THREE.Path();
+        hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
+        shape.holes.push(hole);
+      }
+
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: dist,
+        bevelEnabled: false,
+        curveSegments: 96
+      });
+      geom.computeVertexNormals();
+      const triCount = geom.index ? geom.index.count / 3 : geom.attributes.position.count / 3;
+
+      return [{
+        name: primaryExtrude.body_names?.[0] || 'Body1',
+        geometry: geom,
+        color: [0.58, 0.64, 0.74],
+        triangles: triCount
+      }];
+    }
+
+    function formatBodyName(raw) {
+      if (!raw) return 'Body';
+      return raw.replace(/_/g, ' ');
+    }
+
+    function parseSolidCraftFile(arrayBuffer) {
+      const files = unzipSync(new Uint8Array(arrayBuffer));
+      let thumbnailUrl = null;
+      if (files['cache/thumbnail.png']) {
+        thumbnailUrl = URL.createObjectURL(new Blob([files['cache/thumbnail.png']], { type: 'image/png' }));
+      }
+
+      const modelMeta = files['cache/model.json']
+        ? JSON.parse(strFromU8(files['cache/model.json']))
+        : null;
+      const appVersion = modelMeta?.app || 'unknown';
+
+      const meshes = [];
+      let formatLabel = `SolidCraft ${appVersion}`;
+
+      if (files['cache/preview.json'] && files['cache/preview.bin']) {
+        const previewJson = JSON.parse(strFromU8(files['cache/preview.json']));
+        const bin = files['cache/preview.bin'];
+        formatLabel = `SC ${previewJson.build || appVersion} · SCMESH02`;
+
+        for (const m of previewJson.meshes) {
+          const parsed = parseSCMESH02(bin.buffer, bin.byteOffset + m.offset, m.length);
+          meshes.push({
+            name: formatBodyName(m.name || 'Body'),
+            geometry: parsed.geometry,
+            color: m.color || [0.68, 0.74, 0.84],
+            triangles: parsed.triangles
+          });
+        }
+      } else if (files['document.json']) {
+        const doc = JSON.parse(strFromU8(files['document.json']));
+        formatLabel = `SC ${appVersion} · Parametric`;
+        meshes.push(...buildParametricFromDocument(doc, modelMeta));
+      } else {
+        throw new Error('Not a valid SolidCraft .sc archive');
+      }
+
+      return { meshes, thumbnailUrl, formatLabel };
+    }
+
+    // --- Display & Camera Helpers ---
+    function clearCurrentModel() {
+      if (!currentGroup) return;
+      currentGroup.traverse(obj => {
+        if (obj.isMesh) {
+          obj.geometry?.dispose();
+          obj.material?.dispose();
+        }
+      });
+      scene.remove(currentGroup);
+      currentGroup = null;
+      bodyEntries = [];
+    }
+
+    function displayParsedModel(parsed, displayName) {
+      clearCurrentModel();
+
+      const root = new THREE.Group();
+      // SolidCraft uses Z-up; rotate -90 deg around X to map into Three.js Y-up
+      root.rotation.x = -Math.PI / 2;
+
+      let totalTris = 0;
+      const palette = [
+        [0.82, 0.86, 0.92],
+        [0.35, 0.65, 0.95],
+        [0.95, 0.65, 0.25],
+        [0.35, 0.80, 0.55]
+      ];
+
+      parsed.meshes.forEach((m, idx) => {
+        const rgb = m.color || palette[idx % palette.length];
+        const color = new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace);
+
+        const material = new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.42,
+          metalness: 0.12,
+          wireframe: isWireframe,
+          transparent: isXray,
+          opacity: isXray ? 0.35 : 1.0,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(m.geometry, material);
+        mesh.name = m.name;
+        m.geometry.computeBoundingBox();
+        const localCenter = new THREE.Vector3();
+        m.geometry.boundingBox.getCenter(localCenter);
+
+        root.add(mesh);
+        bodyEntries.push({
+          name: m.name,
+          mesh,
+          colorHex: '#' + color.getHexString(),
+          localCenter
+        });
+        totalTris += m.triangles;
+      });
+
+      // Center on XZ and place bottom on grid (Y=0)
+      scene.add(root);
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      root.position.set(-center.x, -box.min.y, -center.z);
+      root.updateMatrixWorld(true);
+
+      // Compute explode vectors in local Z-up space relative to assembly center
+      const assemblyLocalCenter = new THREE.Vector3();
+      bodyEntries.forEach(b => assemblyLocalCenter.add(b.localCenter));
+      if (bodyEntries.length > 0) assemblyLocalCenter.divideScalar(bodyEntries.length);
+
+      bodyEntries.forEach(b => {
+        const dir = b.localCenter.clone().sub(assemblyLocalCenter);
+        if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1);
+        b.explodeOffset = dir.multiplyScalar(0.45);
+      });
+
+      currentGroup = root;
+
+      // Update bounds for camera fitting
+      const fittedBox = new THREE.Box3().setFromObject(root);
+      fittedBox.getCenter(modelCenter);
+      const sphere = new THREE.Sphere();
+      fittedBox.getBoundingSphere(sphere);
+      modelRadius = Math.max(sphere.radius, 10);
+
+      // Update HUD
+      document.getElementById('stat-dims').textContent =
+        `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)}`;
+      document.getElementById('stat-tris').textContent = Math.round(totalTris).toLocaleString();
+      document.getElementById('stat-bodies').textContent = String(bodyEntries.length);
+      document.getElementById('stat-format').textContent = parsed.formatLabel;
+
+      // Update Explode slider visibility
+      const explodeGroup = document.getElementById('explode-group');
+      const explodeSlider = document.getElementById('explode-slider');
+      explodeSlider.value = '0';
+      explodeSlider.style.setProperty('--progress', '0%');
+      explodeGroup.classList.toggle('visible', bodyEntries.length > 1 && bodyEntries.length <= 24);
+
+      renderBodiesTree();
+      setCameraView('iso');
+    }
+
+    function renderBodiesTree() {
+      const panel = document.getElementById('bodies-panel');
+      const list = document.getElementById('body-list');
+      const badge = document.getElementById('body-count-badge');
+
+      if (bodyEntries.length <= 1) {
+        panel.hidden = true;
+        return;
+      }
+
+      panel.hidden = false;
+      badge.textContent = String(bodyEntries.length);
+      list.innerHTML = '';
+
+      bodyEntries.forEach((entry, idx) => {
+        const label = document.createElement('label');
+        label.className = 'body-item';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = true;
+        cb.addEventListener('change', () => {
+          entry.mesh.visible = cb.checked;
+        });
+
+        const swatch = document.createElement('span');
+        swatch.className = 'body-swatch';
+        swatch.style.background = entry.colorHex;
+
+        const span = document.createElement('span');
+        span.className = 'body-name';
+        span.textContent = entry.name;
+        span.title = entry.name;
+
+        label.append(cb, swatch, span);
+        list.appendChild(label);
+      });
+    }
+
+    function setCameraView(view) {
+      const dist = modelRadius * 2.55;
+      const t = modelCenter;
+      controls.target.copy(t);
+
+      if (view === 'front') {
+        camera.position.set(t.x, t.y, t.z + dist);
+      } else if (view === 'side') {
+        camera.position.set(t.x + dist, t.y, t.z);
+      } else if (view === 'top') {
+        camera.position.set(t.x, t.y + dist * 1.1, t.z + 0.01);
+      } else {
+        camera.position.set(t.x + dist * 0.68, t.y + dist * 0.42, t.z + dist * 0.72);
+      }
+      controls.update();
+    }
+
+    // --- Model Loading ---
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingText = document.getElementById('loading-text');
+
+    async function loadRepoModel(modelId) {
+      const item = MODELS.find(m => m.id === modelId) || MODELS[0];
+
+      // Update active card & URL
+      document.querySelectorAll('.model-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === item.id);
+      });
+      const dl = document.getElementById('download-btn');
+      dl.href = `models/${item.file}`;
+      dl.download = item.file;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('model', item.id);
+      window.history.replaceState({}, '', url);
+
+      loadingText.textContent = `Parsing ${item.file}…`;
+      loadingOverlay.classList.add('visible');
+
+      try {
+        let buf = scCache.get(item.file);
+        if (!buf) {
+          const resp = await fetch(`models/${item.file}`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${item.file}`);
+          buf = await resp.arrayBuffer();
+          scCache.set(item.file, buf);
+        }
+
+        const parsed = parseSolidCraftFile(buf);
+        if (parsed.thumbnailUrl) {
+          const img = document.querySelector(`.model-card[data-id="${item.id}"] .model-thumb`);
+          if (img) img.src = parsed.thumbnailUrl;
+        }
+        displayParsedModel(parsed, item.name);
+      } catch (err) {
+        console.error(err);
+        loadingText.textContent = `Error: ${err.message}`;
+        return;
+      }
+
+      loadingOverlay.classList.remove('visible');
+    }
+
+    // Build sidebar cards & lazily fetch thumbnails from .sc archives
+    function initSidebar() {
+      const list = document.getElementById('model-list');
+      const placeholderSvg =
+        'data:image/svg+xml,' +
+        encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#0d121d"/><path d="M22 9l10 18H12z" fill="#334155"/></svg>');
+
+      MODELS.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'model-card';
+        btn.dataset.id = item.id;
+        btn.setAttribute('role', 'option');
+
+        btn.innerHTML = `
+          <img class="model-thumb" src="${placeholderSvg}" alt="${item.name} thumbnail">
+          <div class="model-meta">
+            <div class="model-name">${item.name}</div>
+            <div class="model-file">${item.file}</div>
+            <div class="model-desc">${item.desc}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => loadRepoModel(item.id));
+        list.appendChild(btn);
+      });
+    }
+
+    // --- Toolbar & Interactions ---
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => setCameraView(btn.dataset.view));
+    });
+
+    document.getElementById('btn-wireframe').addEventListener('click', e => {
+      isWireframe = !isWireframe;
+      e.currentTarget.classList.toggle('active', isWireframe);
+      bodyEntries.forEach(b => { b.mesh.material.wireframe = isWireframe; });
+    });
+
+    document.getElementById('btn-xray').addEventListener('click', e => {
+      isXray = !isXray;
+      e.currentTarget.classList.toggle('active', isXray);
+      bodyEntries.forEach(b => {
+        b.mesh.material.transparent = isXray;
+        b.mesh.material.opacity = isXray ? 0.35 : 1.0;
+        b.mesh.material.needsUpdate = true;
+      });
+    });
+
+    document.getElementById('btn-autorotate').addEventListener('click', e => {
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 2.0;
+      e.currentTarget.classList.toggle('active', controls.autoRotate);
+    });
+
+    const explodeSlider = document.getElementById('explode-slider');
+    explodeSlider.addEventListener('input', e => {
+      const factor = Number(e.target.value) / 100;
+      e.target.style.setProperty('--progress', `${e.target.value}%`);
+      bodyEntries.forEach(b => {
+        b.mesh.position.copy(b.explodeOffset).multiplyScalar(factor);
+      });
+    });
+
+    // Local .sc file picker & Drag-and-Drop
+    async function openLocalSCFile(file) {
+      if (!file || !file.name.toLowerCase().endsWith('.sc')) return;
+      loadingText.textContent = `Parsing ${file.name}…`;
+      loadingOverlay.classList.add('visible');
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = parseSolidCraftFile(buf);
+        document.querySelectorAll('.model-card').forEach(el => el.classList.remove('active'));
+        displayParsedModel(parsed, file.name);
+      } catch (err) {
+        loadingText.textContent = `Error: ${err.message}`;
+        return;
+      }
+      loadingOverlay.classList.remove('visible');
+    }
+
+    document.getElementById('file-input').addEventListener('change', e => {
+      if (e.target.files?.[0]) openLocalSCFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    const viewport = document.getElementById('viewport');
+    const dropOverlay = document.getElementById('drop-overlay');
+    let dragDepth = 0;
+
+    viewport.addEventListener('dragenter', e => {
+      e.preventDefault();
+      dragDepth++;
+      dropOverlay.classList.add('visible');
+    });
+    viewport.addEventListener('dragover', e => e.preventDefault());
+    viewport.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dropOverlay.classList.remove('visible');
+    });
+    viewport.addEventListener('drop', e => {
+      e.preventDefault();
+      dragDepth = 0;
+      dropOverlay.classList.remove('visible');
+      if (e.dataTransfer.files?.[0]) openLocalSCFile(e.dataTransfer.files[0]);
+    });
+
+    // Resize handling
+    new ResizeObserver(() => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }).observe(container);
+
+    // Render loop
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Boot
+    initSidebar();
+    const initialModel = new URLSearchParams(window.location.search).get('model') || '10_haack_series';
+    loadRepoModel(initialModel.replace(/\.sc$/i, ''));
+    animate();
+  </script>
+</body>
+</html>
